@@ -34,6 +34,13 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "1e1513e2-f3e2-49eb-8b06-35804f83b3d2"
+      }
+    },
+    "owner": "sakul"
   }
 }
