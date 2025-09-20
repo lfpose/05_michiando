@@ -15,14 +15,13 @@
 const sidebars = {
   specsSidebar: [
     'specs_index',
-    '01_project_setup',
-    '02_design_system',
-    '03_photo_storage',
-    '04_navigation',
-    '05_room_interface',
-    '06_camera_integration',
-    '07_navigation',
-    '07_photo_management',
+    'project_setup',
+    'design_system',
+    'photo_storage',
+    'navigation',
+    'room_interface',
+    'camera_integration',
+    'photo_management',
   ],
 };
 
