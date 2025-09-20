@@ -100,7 +100,7 @@ User Interaction Flow:
 - **Cancellation**: Handle touch cancellation properly
 
 ### Navigation Integration
-- **Parameter Structure**: { photoId: string }
+- **Parameter Structure**: `{ photoId: string }`
 - **Type Safety**: Properly typed navigation props
 - **Error Fallback**: Return to Room if navigation fails
 - **Loading State**: Show loading in detail while photo loads

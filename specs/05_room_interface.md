@@ -6,7 +6,7 @@ The Room is the central hub where all cat photos appear as polaroids on a wall. 
 ## Requirements
 
 ### Room Visual Design
-- **Wall Background**: Off-white textured appearance (#F5F1E8)
+- **Wall Background**: Off-white textured appearance (#F5F1E8) but mainly image from assets (see example in assets/images/room_xxx)
 - **Polaroid Layout**: Grid-like arrangement with slight random rotation (-4° to +4°)
 - **Spacing**: Adequate margins between photos to prevent crowding
 - **Scrolling**: Vertical scroll when photos exceed screen space

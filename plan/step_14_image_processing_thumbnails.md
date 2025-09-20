@@ -34,7 +34,7 @@ Implement the complete image processing pipeline including original photo proces
 - [ ] Original photos move from temp location to permanent storage
 - [ ] Thumbnails generate as exactly 300x300 square images
 - [ ] Image dimensions are correctly extracted and stored
-- [ ] File sizes are optimized (thumbnails <50KB typically)
+- [ ] File sizes are optimized (thumbnails &lt;50KB typically)
 - [ ] Processing completes within 2 seconds for typical photos
 - [ ] Error handling works for corrupted or invalid images
 - [ ] Generated thumbnails maintain good visual quality

@@ -17,9 +17,17 @@ You are implementing **MichiAndo**, a minimal cat photo collection app built wit
 - Plan is the path to fulfill the specs.
 
 ## 🔄 CURRENT IMPLEMENTATION STATUS
-**NEXT STEP TO IMPLEMENT**: `step_08_ui_screen_implementation.md`
-**COMPLETED STEPS**: step_01_project_initialization.md, step_02_navigation_structure.md, step_03_design_system_constants.md, step_04_essential_ui_components.md, step_05_file_system_structure.md, step_06_photo_storage_service.md, step_07_metadata_management.md
-**CURRENT PHASE**: UI Implementation (Steps 8-10)
+**NEXT STEP TO IMPLEMENT**: `step_18_photo_interactions_navigation.md`
+**COMPLETED STEPS**: step_01_project_initialization.md, step_02_navigation_structure.md, step_03_design_system_constants.md, step_04_essential_ui_components.md, step_05_file_system_structure.md, step_06_photo_storage_service.md, step_07_metadata_management.md, step_08_room_screen_shell.md, step_16_polaroid_component.md, step_17_room_layout_algorithm.md, step_10_detail_screen_foundation.md
+**CURRENT PHASE**: Photo Detail Implementation (Steps 10, 18)
+
+**REORDERED PLAN**: 
+- ✅ Steps 1-8: Foundation & Room Shell (completed)
+- ✅ **Step 16**: Polaroid Component (completed)  
+- ✅ **Step 17**: Room Layout Algorithm (completed)
+- ✅ **Step 10**: Detail Screen Foundation (completed)
+- 🎯 **Step 18**: Photo Interactions Navigation (current)
+- 📋 **Remaining**: Steps 9, 11-15, 19-20 (camera, modals, processing, polish)
 
 ### Your Task
 **Implement ONLY the next step listed above.** Read the step file in `/plan/` directory and implement exactly what it specifies. Do not skip ahead or attempt multiple steps at once.

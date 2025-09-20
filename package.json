@@ -1,0 +1,27 @@
+{
+  "name": "05_michiando",
+  "version": "1.0.0",
+  "description": "A minimal cat photo collection app with lo-fi aesthetic. Capture street cats and collect them as polaroids in your personal room.",
+  "main": "debug-browser.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lfpose/05_michiando.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/lfpose/05_michiando/issues"
+  },
+  "homepage": "https://github.com/lfpose/05_michiando#readme",
+  "dependencies": {
+    "playwright": "^1.55.0"
+  }
+}
