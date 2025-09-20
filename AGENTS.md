@@ -4,6 +4,7 @@
 You are implementing **MichiAndo**, a minimal cat photo collection app built with Expo. The app uses a lo-fi, black/white aesthetic with a "room" metaphor where cat photos appear as polaroids on a wall.
 
 **Important**: The actual Expo project is located in the `/michiando` directory. All development work should be done within that subdirectory.
+**Important**: Look at expo official docs.
 
 ## 🚀 Getting Started
 1. Follow the implementation plan in `/plan/` directory step by step
@@ -11,10 +12,14 @@ You are implementing **MichiAndo**, a minimal cat photo collection app built wit
 3. Refer to specs in `/specs/` for detailed requirements
 4. Test thoroughly before moving to next step
 
+## Definitions
+- Specs define what is the end goal of the project manager.
+- Plan is the path to fulfill the specs.
+
 ## 🔄 CURRENT IMPLEMENTATION STATUS
-**NEXT STEP TO IMPLEMENT**: `step_07_metadata_management.md`
-**COMPLETED STEPS**: step_01_project_initialization.md, step_02_navigation_structure.md, step_03_design_system_constants.md, step_04_essential_ui_components.md, step_05_file_system_structure.md, step_06_photo_storage_service.md
-**CURRENT PHASE**: Core Services (Steps 5-7)
+**NEXT STEP TO IMPLEMENT**: `step_08_ui_screen_implementation.md`
+**COMPLETED STEPS**: step_01_project_initialization.md, step_02_navigation_structure.md, step_03_design_system_constants.md, step_04_essential_ui_components.md, step_05_file_system_structure.md, step_06_photo_storage_service.md, step_07_metadata_management.md
+**CURRENT PHASE**: UI Implementation (Steps 8-10)
 
 ### Your Task
 **Implement ONLY the next step listed above.** Read the step file in `/plan/` directory and implement exactly what it specifies. Do not skip ahead or attempt multiple steps at once.
@@ -82,7 +87,7 @@ constants/               # Design system constants
 ### Colors (Use Only These)
 ```typescript
 colors.black: '#000000'      // Primary text, FAB
-colors.white: '#FFFFFF'      // Polaroid borders, button text  
+colors.white: '#FFFFFF'      // Polaroid borders, button text
 colors.offWhite: '#F5F1E8'   // Room wall background
 colors.darkText: '#1B1B1B'   // Readable text
 colors.mutedLine: '#CCCCCC'  // Borders, dividers
@@ -138,7 +143,7 @@ npm run test:watch
 - Follow iOS design patterns for modals
 - Test on iPhone 12+ for modern devices
 
-### Android Specific  
+### Android Specific
 - Hardware back button must work on all screens
 - Use Android-appropriate modal presentations
 - Respect Android design patterns
