@@ -12,8 +12,8 @@ You are implementing **MichiAndo**, a minimal cat photo collection app built wit
 4. Test thoroughly before moving to next step
 
 ## 🔄 CURRENT IMPLEMENTATION STATUS
-**NEXT STEP TO IMPLEMENT**: `step_05_file_system_structure.md`
-**COMPLETED STEPS**: step_01_project_initialization.md, step_02_navigation_structure.md, step_03_design_system_constants.md, step_04_essential_ui_components.md
+**NEXT STEP TO IMPLEMENT**: `step_06_photo_storage_service.md`
+**COMPLETED STEPS**: step_01_project_initialization.md, step_02_navigation_structure.md, step_03_design_system_constants.md, step_04_essential_ui_components.md, step_05_file_system_structure.md
 **CURRENT PHASE**: Core Services (Steps 5-7)
 
 ### Your Task
