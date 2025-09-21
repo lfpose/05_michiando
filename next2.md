@@ -1,0 +1,8 @@
+- Minimal photo editor before saving. Or able to edit after (better)
+- AI description back. Like a polaroid?
+- Make the photos count in the top middle hidden? IT should say cats?
+- Download image button.
+- Export as double side polaroid.
+- Group cats, create the cat class and so on.
+- Fix image being crushed/deformed.
+- Use better icons
