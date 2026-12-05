@@ -17,6 +17,8 @@ android {
         targetSdk = 35
         versionCode = buildNumber
         versionName = "0.1.$buildNumber"
+        // Built for a Pixel 7 Pro: 64-bit ARM only keeps the APK small
+        ndk { abiFilters += listOf("arm64-v8a") }
     }
 
     // Hobby signing key, committed on purpose: every CI build is signed the same way,

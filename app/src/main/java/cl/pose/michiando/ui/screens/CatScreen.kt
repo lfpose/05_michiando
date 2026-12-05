@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -248,6 +249,8 @@ fun CatScreen(repo: CatRepository, nav: Nav, id: String) {
                     modifier = Modifier.fillMaxSize(),
                     interactive = false,
                 )
+                // let the page scroll over the mini map instead of panning it
+                Box(Modifier.fillMaxSize().pointerInput(Unit) {})
             }
         }
     }

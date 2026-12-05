@@ -32,4 +32,4 @@ app/src/main/java/cl/pose/michiando/
 
 Los dibujos de `res/drawable-nodpi/draw_*.png` vienen de la tarjeta dibujada a mano por Lucas. Fuentes: Courier Prime y Covered By Your Grace (OFL, ver `licenses/`).
 
-La versión anterior (Expo/React Native) quedó en el tag `legacy-expo`.
+La versión anterior (Expo/React Native) sigue en el historial de git (commit `46164e6`).
