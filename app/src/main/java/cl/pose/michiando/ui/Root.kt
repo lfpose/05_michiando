@@ -1,0 +1,121 @@
+package cl.pose.michiando.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import cl.pose.michiando.MichiApp
+import cl.pose.michiando.ui.screens.AlbumScreen
+import cl.pose.michiando.ui.screens.CameraScreen
+import cl.pose.michiando.ui.screens.CatScreen
+import cl.pose.michiando.ui.screens.CatchScreen
+import cl.pose.michiando.ui.screens.GardenScreen
+import cl.pose.michiando.ui.screens.MapScreen
+import cl.pose.michiando.ui.screens.PhotosScreen
+
+/** Space screens leave at the bottom for the floating tab bar. */
+val BottomBarSpace = 104.dp
+
+@Composable
+fun MichiRoot(app: MichiApp) {
+    val nav = remember { Nav() }
+    val repo = app.repo
+    val current = nav.current
+
+    BackHandler(enabled = nav.stack.size > 1 || current !is Screen.Garden) { nav.pop() }
+
+    Box(Modifier.fillMaxSize().background(Pal.paper)) {
+        AnimatedContent(
+            targetState = current,
+            transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(140)) },
+            contentKey = { it::class },
+            label = "screens",
+        ) { s ->
+            when (s) {
+                is Screen.Garden -> GardenScreen(repo, nav, s.highlight)
+                Screen.Album -> AlbumScreen(repo, nav)
+                Screen.Map -> MapScreen(repo, nav)
+                is Screen.Camera -> CameraScreen(nav, s.targetCatId)
+                Screen.Catch -> CatchScreen(repo, nav)
+                is Screen.CatProfile -> CatScreen(repo, nav, s.id)
+                is Screen.Photos -> PhotosScreen(repo, nav, s.catId, s.index)
+            }
+        }
+
+        AnimatedVisibility(
+            visible = current.isTab,
+            enter = slideInVertically { it } + fadeIn(),
+            exit = slideOutVertically { it } + fadeOut(),
+            modifier = Modifier.align(Alignment.BottomCenter),
+        ) {
+            BottomBar(
+                selected = when (current) {
+                    Screen.Album -> 1
+                    Screen.Map -> 2
+                    else -> 0
+                },
+                onTab = { i ->
+                    nav.tab(
+                        when (i) {
+                            1 -> Screen.Album
+                            2 -> Screen.Map
+                            else -> Screen.Garden()
+                        },
+                    )
+                },
+                onCatch = { nav.push(Screen.Camera()) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun BottomBar(selected: Int, onTab: (Int) -> Unit, onCatch: () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Card(Modifier.fillMaxWidth(), radius = 40.dp) {
+            Row(
+                Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SegmentedTabs(listOf("jardín", "álbum", "mapa"), selected, onTab)
+                Spacer(Modifier.weight(1f))
+                Box(
+                    Modifier
+                        .size(60.dp)
+                        .press(onCatch)
+                        .clip(CircleShape)
+                        .background(Pal.ink),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    InkIcon(Ic.CAMERA, color = Pal.card, size = 28.dp)
+                }
+            }
+        }
+    }
+}

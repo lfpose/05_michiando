@@ -1,5 +1,0 @@
-- All plans are contained in this directory.
-- An agent is only allowed to work on a single step (unless debugging an error)
-- An agent is expected to read documents to understand the architecture.
-- Official expo docs are important and relevant and should be browsed or kept in context: https://docs.expo.dev/
-- https://docs.expo.dev/tutorial/introduction/

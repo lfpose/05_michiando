@@ -1,73 +1,35 @@
-# MichiAndo 🐱📸
+# michiando
 
-A minimal cat photo collection app with lo-fi aesthetic. Capture street cats and collect them as polaroids in your personal room.
+Una app Android tonta y de un solo propósito: **atrapar gatos callejeros**.
 
-## Ralph - Automated Implementation
+Caminas, ves un michi, eliges una silueta (carita, sentado, pancito, paseando, asomado, de espalda, ovillo) que funciona como visor de la cámara, la alineas con el gato y disparas. El gato queda recortado como sticker riso, recibe un nombre generado (con apellido de la calle donde lo encontraste) y se va a vivir a tu jardín, donde pasea, duerme y maúlla si lo tocas.
 
-This project uses **Ralph** - an automated implementation approach using AI agents in a loop.
+- **jardín** — tus gatos paseando en un jardín dibujado a mano
+- **álbum** — la librería de michis: fichas con fotos, lugar y notas
+- **mapa** — dónde vive cada uno (OpenStreetMap)
+- **ficha del michi** — carnet, notas, fotos (cámara o subidas desde la galería), mapa de avistamientos
+- detección de gatos en vivo en el visor (ML Kit, offline): la silueta se pone verde cuando ve un michi
 
-### Quick Start with Ralph
+Todo queda en el teléfono. Sin cuentas, sin nube.
 
-```bash
-# Make sure you have amp installed and authenticated
-# Visit https://ampcode.com/settings for setup instructions
+## Instalar
 
-# Make sure you're in the project directory
-cd /Users/lucaspose/workspaces/05_michiando
+Cada push a `main` compila el APK en GitHub Actions y publica un release:
+**Releases → el más reciente → `michiando-v0.1.N.apk`**.
 
-# Run Ralph to implement the entire app step by step
-./ralph.sh
-```
+Los builds se firman siempre con la misma llave (`keystore/`, llave de hobby, commiteada a propósito), así que cada versión nueva se instala encima de la anterior sin perder tus gatos.
 
-Ralph will:
-- Use `amp -x` (execute mode) for automated implementation
-- Read the implementation plan in `/plan/`
-- Follow the guidelines in `AGENTS.md` 
-- Implement one step at a time
-- Make meaningful commits after each step
-- Update progress tracking automatically
-- Continue until the MVP is complete
+## Stack
 
-**Requirements:**
-- [Amp CLI](https://ampcode.com) installed and authenticated
-- Node.js for Expo development
-- iOS Simulator or Android Emulator for testing
-
-### Manual Development
-
-If you prefer manual implementation:
-
-1. Read `AGENTS.md` for development guidelines
-2. Follow the plan in `/plan/` directory sequentially
-3. Refer to specs in `/specs/` for detailed requirements
-4. Test each step before moving to the next
-
-### Project Structure
+Kotlin · Jetpack Compose · CameraX · ML Kit image labeling · Play Services location · osmdroid. Sin backend.
 
 ```
-├── plan/           # 20-step implementation plan
-├── specs/          # Detailed feature specifications  
-├── AGENTS.md       # Development guidelines and current status
-├── ralph.sh        # Automated implementation script
-└── src/            # Source code (created during implementation)
+app/src/main/java/cl/pose/michiando/
+  art/      siluetas, trazo "a mano", stickers riso, fondo del jardín
+  data/     repositorio (JSON + archivos), nombres, ubicación, imágenes
+  ui/       tema, componentes, navegación, pantallas
 ```
 
-### Tech Stack
+Los dibujos de `res/drawable-nodpi/draw_*.png` vienen de la tarjeta dibujada a mano por Lucas. Fuentes: Courier Prime y Covered By Your Grace (OFL, ver `licenses/`).
 
-- **Expo** managed workflow
-- **TypeScript** with strict mode
-- **React Navigation** 
-- **AsyncStorage** for metadata
-- **FileSystem** for photos
-- **expo-camera** for capture
-
-### MVP Features
-
-- 📸 Capture cat photos with camera
-- 🏷️ Name your cats (or skip to "Unnamed Cat")
-- 🖼️ View photos as polaroids on a room wall
-- 👀 Tap photos for detail view
-- 🗑️ Delete photos you don't want
-- 💾 Everything stored locally (no cloud)
-
-Built with ❤️ for cat lovers everywhere.
+La versión anterior (Expo/React Native) quedó en el tag `legacy-expo`.
