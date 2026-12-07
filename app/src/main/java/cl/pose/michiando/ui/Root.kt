@@ -18,12 +18,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import cl.pose.michiando.MichiApp
 import cl.pose.michiando.ui.screens.AlbumScreen
@@ -35,7 +33,7 @@ import cl.pose.michiando.ui.screens.MapScreen
 import cl.pose.michiando.ui.screens.PhotosScreen
 
 /** Space screens leave at the bottom for the floating tab bar. */
-val BottomBarSpace = 104.dp
+val BottomBarSpace = 98.dp
 
 @Composable
 fun MichiRoot(app: MichiApp) {
@@ -45,7 +43,7 @@ fun MichiRoot(app: MichiApp) {
 
     BackHandler(enabled = nav.stack.size > 1 || current !is Screen.Garden) { nav.pop() }
 
-    Box(Modifier.fillMaxSize().background(Pal.paper)) {
+    Box(Modifier.fillMaxSize().background(Pal.paper).paperGrain()) {
         AnimatedContent(
             targetState = current,
             transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(140)) },
@@ -90,31 +88,34 @@ fun MichiRoot(app: MichiApp) {
     }
 }
 
+private val barShape = InkShape(30.dp, seed = 21, wobble = 0.6.dp)
+private val fabShape = InkShape(null, seed = 23, wobble = 0.7.dp)
+
+/** Floating hand-inked tab bar: paper pill, ink active tab, ink camera stamp. */
 @Composable
 private fun BottomBar(selected: Int, onTab: (Int) -> Unit, onCatch: () -> Unit) {
     Box(
         Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp),
     ) {
-        Card(Modifier.fillMaxWidth(), radius = 40.dp) {
-            Row(
-                Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .inkSurface(barShape, shadowX = 2.dp, shadowY = 2.dp, shadowAlpha = 0.16f)
+                .padding(start = 7.dp, end = 7.dp, top = 7.dp, bottom = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SegmentedTabs(listOf("jardín", "álbum", "mapa"), selected, onTab)
+            Spacer(Modifier.weight(1f))
+            Box(
+                Modifier
+                    .size(58.dp)
+                    .tactile(onCatch, fabShape, fill = Pal.ink),
+                contentAlignment = Alignment.Center,
             ) {
-                SegmentedTabs(listOf("jardín", "álbum", "mapa"), selected, onTab)
-                Spacer(Modifier.weight(1f))
-                Box(
-                    Modifier
-                        .size(60.dp)
-                        .press(onCatch)
-                        .clip(CircleShape)
-                        .background(Pal.ink),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    InkIcon(Ic.CAMERA, color = Pal.card, size = 28.dp)
-                }
+                InkIcon(Ic.CAMERA, color = Pal.card, size = 27.dp)
             }
         }
     }

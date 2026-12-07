@@ -102,7 +102,7 @@ fun GardenScreen(repo: CatRepository, nav: Nav, highlight: String?) {
 
     LaunchedEffect(size) {
         if (size.width <= 0 || size.height <= 0) return@LaunchedEffect
-        val fenceTop = statusTop + 76 * d
+        val fenceTop = statusTop + 58 * d
         val l = GardenArt.layout(size.width, size.height, d, fenceTop, navBottom + BottomBarSpace.value * d + 6 * d)
         layout = l
         bg = withContext(Dispatchers.Default) { GardenArt.render(l, d, fenceTop).asImageBitmap() }
@@ -169,7 +169,7 @@ fun GardenScreen(repo: CatRepository, nav: Nav, highlight: String?) {
             Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 10.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("michiando", style = Type.handBig, modifier = Modifier.press({ about = true }))
@@ -263,7 +263,7 @@ private class GardenSim {
     private val walkers = LinkedHashMap<String, Walker>()
     private val rnd = Random(System.nanoTime())
     private val spritePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x221D1C1A }
+    private val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x221A1A18 }
     private val dst = RectF()
 
     fun sync(ids: List<String>, l: GardenLayout, size: Float, highlight: String?) {
@@ -364,16 +364,16 @@ private class GardenSim {
         t: Long,
     ) {
         val label = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = labelFont; textSize = 11f * density; color = 0xFF1D1C1A.toInt(); textAlign = Paint.Align.CENTER
+            typeface = labelFont; textSize = 11f * density; color = 0xFF1A1A18.toInt(); textAlign = Paint.Align.CENTER
         }
         val halo = Paint(label).apply {
-            style = Paint.Style.STROKE; strokeWidth = 4f * density; color = 0xFFF2ECDF.toInt(); strokeJoin = Paint.Join.ROUND
+            style = Paint.Style.STROKE; strokeWidth = 4f * density; color = 0xFFF3EFE4.toInt(); strokeJoin = Paint.Join.ROUND
         }
         val hand = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = handFont; textSize = 20f * density; color = 0xFF1D1C1A.toInt(); textAlign = Paint.Align.CENTER
+            typeface = handFont; textSize = 20f * density; color = 0xFF1A1A18.toInt(); textAlign = Paint.Align.CENTER
         }
         val handHalo = Paint(hand).apply {
-            style = Paint.Style.STROKE; strokeWidth = 5f * density; color = 0xFFF2ECDF.toInt(); strokeJoin = Paint.Join.ROUND
+            style = Paint.Style.STROKE; strokeWidth = 5f * density; color = 0xFFF3EFE4.toInt(); strokeJoin = Paint.Join.ROUND
         }
         val secs = t / 1e9
 

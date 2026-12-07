@@ -7,9 +7,14 @@ Native Android app (Kotlin + Jetpack Compose). Built **only in CI**: there is no
 - If the build fails, the "Report build errors" step emits `::error` annotations with the compiler output (readable via the check-runs API).
 - versionCode = GitHub run number. Signing key in `keystore/` (hobby key, intentional) so updates install in place.
 
+## Design
+- Source of truth: `design-handoff/DESIGN.md` (tokens, type, borders, shadows, texture) + `design-handoff/references/`.
+- Surfaces use `ui/Ink.kt`: `inkSurface` (1.5dp organic ink border + hard offset shadow, never blurred `shadow()`), `tactile` for buttons (press = shift 1dp, shadow collapses), `InkShape` for organic corners, `paperGrain` overlay on the root, `DottedRule` for id-card rows.
+- Keep the garden sparse: no extra doodles, paw prints or sparkles.
+
 ## Conventions
-- UI text in Spanish, lowercase, playful. Fonts: Courier Prime (`Mono`) for UI, Covered By Your Grace (`Hand`) for titles/names.
-- Colors only from `ui/Theme.kt` `Pal`. Paper/cream background, ink black, lime highlight.
+- UI text in Spanish, strictly lowercase (labels, headings, dates, metadata), playful. Fonts: Courier Prime (`Mono`) for UI, Covered By Your Grace (`Hand`) for titles/names.
+- Colors only from `ui/Theme.kt` `Pal` (mirrors DESIGN.md tokens). Paper/cream background, ink black, lime highlight.
 - Hand-drawn feel: wobble paths with `art/Sketch.wobble`; never plain straight vector strokes for decorative art.
 - Log messages are prefixed with `::` (e.g. `Log.e("michiando", "::capture failed", e)`).
 - Local-first: `data/CatRepository` stores `cats.json` + files in `filesDir`. No network except map tiles.

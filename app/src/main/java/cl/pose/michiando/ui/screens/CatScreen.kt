@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -52,6 +51,9 @@ import cl.pose.michiando.data.Places
 import cl.pose.michiando.data.rememberFileBitmap
 import cl.pose.michiando.data.rememberSticker
 import cl.pose.michiando.ui.Card
+import cl.pose.michiando.ui.DottedRule
+import cl.pose.michiando.ui.Ink
+import cl.pose.michiando.ui.inkSurface
 import cl.pose.michiando.ui.Ic
 import cl.pose.michiando.ui.Nav
 import cl.pose.michiando.ui.Pal
@@ -119,27 +121,23 @@ fun CatScreen(repo: CatRepository, nav: Nav, id: String) {
             .verticalScroll(rememberScrollState())
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(bottom = 32.dp),
+            .padding(bottom = 28.dp),
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RoundIconButton(Ic.BACK, { nav.pop() })
-            Spacer(Modifier.weight(1f))
-            RoundIconButton(Ic.TRASH, { confirmDelete = true })
-        }
-
-        Box(
-            Modifier
-                .align(Alignment.CenterHorizontally)
-                .size(260.dp)
-                .press({
-                    if (style == StickerStyle.RISO) scope.launch { repo.update(id) { it.copy(palette = it.palette + 1) } }
-                }),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (sticker != null) Image(sticker, null, Modifier.fillMaxSize())
+        // sticker avatar with the nav buttons tucked into the top corners
+        Box(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp)) {
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .size(212.dp)
+                    .press({
+                        if (style == StickerStyle.RISO) scope.launch { repo.update(id) { it.copy(palette = it.palette + 1) } }
+                    }),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (sticker != null) Image(sticker, null, Modifier.fillMaxSize())
+            }
+            RoundIconButton(Ic.BACK, { nav.pop() }, Modifier.align(Alignment.TopStart))
+            RoundIconButton(Ic.TRASH, { confirmDelete = true }, Modifier.align(Alignment.TopEnd))
         }
         Row(Modifier.align(Alignment.CenterHorizontally)) {
             SegmentedTabs(listOf("riso", "foto"), if (style == StickerStyle.PHOTO) 1 else 0, {
@@ -148,42 +146,49 @@ fun CatScreen(repo: CatRepository, nav: Nav, id: String) {
         }
 
         Row(
-            Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, top = 14.dp),
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(cat.name, style = Type.handBig, modifier = Modifier.weight(1f))
-            RoundIconButton(Ic.PENCIL, { editing = true }, size = 44.dp)
+            Text(cat.name, style = Type.catName.copy(fontSize = 28.sp, lineHeight = 30.8.sp), modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(8.dp))
+            RoundIconButton(Ic.PENCIL, { editing = true }, size = 40.dp)
         }
 
         // id card
-        Card(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
-            Column(Modifier.padding(18.dp)) {
-                Text("carnet de michi", style = Type.monoBold.copy(fontSize = 14.sp))
-                Spacer(Modifier.height(10.dp))
-                Fact("visto en", cat.place ?: "—")
-                Fact("desde", shortDate(cat.firstSeen))
-                Fact("última vez", relativeDay(cat.lastSeen))
-                Fact("avistamientos", "${cat.photos.size}")
-                Fact("pose", Poses.byId(cat.pose).label)
-                Fact("tinta", Riso.of(cat.palette).name)
+        Card(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp)) {
+            Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 8.dp)) {
+                Text("carnet de michi", style = Type.cardTitle)
+                Spacer(Modifier.height(6.dp))
+                val facts = listOf(
+                    "visto en" to (cat.place ?: "—"),
+                    "desde" to shortDate(cat.firstSeen),
+                    "última vez" to relativeDay(cat.lastSeen),
+                    "avistamientos" to "${cat.photos.size}",
+                    "pose" to Poses.byId(cat.pose).label,
+                    "tinta" to Riso.of(cat.palette).name,
+                )
+                facts.forEachIndexed { i, (k, v) ->
+                    if (i > 0) DottedRule()
+                    Fact(k, v)
+                }
             }
         }
 
         // notes
-        Card(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-            Column(Modifier.padding(18.dp)) {
-                Text("notas", style = Type.monoBold.copy(fontSize = 14.sp))
+        Card(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp)) {
+            Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)) {
+                Text("notas", style = Type.cardTitle)
                 Spacer(Modifier.height(6.dp))
                 Box {
                     if (notes.isEmpty()) {
-                        Text("le gusta el atún, duerme sobre el auto azul…", style = Type.mono.copy(color = Pal.muted, fontSize = 14.sp))
+                        Text("le gusta el atún, duerme sobre el auto azul…", style = Type.rowKey)
                     }
                     BasicTextField(
                         value = notes,
                         onValueChange = { notes = it },
-                        textStyle = Type.mono.copy(fontSize = 14.sp),
+                        textStyle = Type.row,
                         cursorBrush = SolidColor(Pal.ink),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 38.dp),
                     )
                 }
             }
@@ -191,23 +196,23 @@ fun CatScreen(repo: CatRepository, nav: Nav, id: String) {
 
         // photos
         Row(
-            Modifier.fillMaxWidth().padding(start = 24.dp, end = 18.dp, top = 24.dp, bottom = 10.dp),
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("fotos", style = Type.hand, modifier = Modifier.weight(1f))
             if (importing) Text("subiendo…", style = Type.monoSmall, modifier = Modifier.padding(end = 8.dp))
             RoundIconButton(Ic.GALLERY, {
                 upload.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-            }, size = 44.dp)
-            Spacer(Modifier.width(8.dp))
-            RoundIconButton(Ic.CAMERA, { nav.push(Screen.Camera(targetCatId = id)) }, size = 44.dp, filled = true)
+            }, size = 42.dp)
+            Spacer(Modifier.width(10.dp))
+            RoundIconButton(Ic.CAMERA, { nav.push(Screen.Camera(targetCatId = id)) }, size = 42.dp, filled = true)
         }
         val photos = cat.photos.sortedByDescending { it.takenAt }
         if (photos.isEmpty()) {
             Text(
                 "sin fotos todavía",
                 style = Type.monoSmall,
-                modifier = Modifier.padding(horizontal = 24.dp),
+                modifier = Modifier.padding(horizontal = 20.dp),
             )
         }
         photos.chunked(3).forEachIndexed { row, chunk ->
@@ -235,14 +240,16 @@ fun CatScreen(repo: CatRepository, nav: Nav, id: String) {
             Text(
                 "dónde vive",
                 style = Type.hand,
-                modifier = Modifier.padding(start = 24.dp, top = 24.dp, bottom = 10.dp),
+                modifier = Modifier.padding(start = 20.dp, top = 18.dp, bottom = 8.dp),
             )
+            // pasted into the notebook: ink frame + hard shadow
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 18.dp)
-                    .height(220.dp)
-                    .clip(RoundedCornerShape(22.dp)),
+                    .padding(start = 16.dp, end = 18.dp)
+                    .height(200.dp)
+                    .inkSurface(Ink.card, fill = Pal.line)
+                    .clip(Ink.card),
             ) {
                 OsmMap(
                     pins = cat.located.map { MapPin(it.id, it.lat!!, it.lng!!, null) },
@@ -283,9 +290,9 @@ fun CatScreen(repo: CatRepository, nav: Nav, id: String) {
 
 @Composable
 private fun Fact(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.Bottom) {
-        Text(label, style = Type.monoSmall, modifier = Modifier.width(118.dp))
-        Text(value, style = Type.mono.copy(fontSize = 14.sp), modifier = Modifier.weight(1f))
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
+        Text(label, style = Type.rowKey, modifier = Modifier.width(112.dp))
+        Text(value, style = Type.row, modifier = Modifier.weight(1f))
     }
 }
 
@@ -295,18 +302,17 @@ private fun NameDialog(initial: String, street: String?, onDismiss: () -> Unit, 
     Dialog(onDismissRequest = onDismiss) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(22.dp)) {
-                Text("¿cómo se llama?", style = Type.monoBold.copy(fontSize = 14.sp))
+                Text("¿cómo se llama?", style = Type.cardTitle)
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     BasicTextField(
                         value = text,
-                        onValueChange = { text = it },
+                        onValueChange = { text = it.lowercase() },
                         textStyle = Type.handBig.copy(fontSize = 32.sp),
                         cursorBrush = SolidColor(Pal.ink),
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Pal.paper)
+                            .inkSurface(Ink.card, fill = Pal.paper, borderWidth = 1.dp, shadowAlpha = 0f)
                             .padding(horizontal = 10.dp, vertical = 4.dp),
                     )
                     Spacer(Modifier.width(8.dp))

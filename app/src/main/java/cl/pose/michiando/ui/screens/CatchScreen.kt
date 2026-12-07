@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -41,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.SolidColor
@@ -64,7 +62,9 @@ import cl.pose.michiando.data.distanceMeters
 import cl.pose.michiando.data.rememberSticker
 import cl.pose.michiando.ui.Highlight
 import cl.pose.michiando.ui.Ic
+import cl.pose.michiando.ui.Ink
 import cl.pose.michiando.ui.InkIcon
+import cl.pose.michiando.ui.tactile
 import cl.pose.michiando.ui.Nav
 import cl.pose.michiando.ui.Pal
 import cl.pose.michiando.ui.PillButton
@@ -274,7 +274,7 @@ fun CatchScreen(repo: CatRepository, nav: Nav) {
                 ) {
                     BasicTextField(
                         value = name,
-                        onValueChange = { name = it; nameTouched = true },
+                        onValueChange = { name = it.lowercase(); nameTouched = true },
                         textStyle = Type.handBig.copy(fontSize = 36.sp, textAlign = TextAlign.Center),
                         cursorBrush = SolidColor(Pal.ink),
                         modifier = Modifier.weight(1f),
@@ -316,7 +316,7 @@ fun CatchScreen(repo: CatRepository, nav: Nav) {
                 )
                 Spacer(Modifier.height(8.dp))
                 LazyRow(
-                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(candidates, key = { it.id }) { c ->
@@ -352,9 +352,7 @@ private fun KnownCat(repo: CatRepository, cat: Cat, selected: Boolean, onClick: 
     Column(
         Modifier
             .width(96.dp)
-            .press(onClick)
-            .clip(RoundedCornerShape(18.dp))
-            .background(if (selected) Pal.lime else Pal.card)
+            .tactile(onClick, Ink.card, fill = if (selected) Pal.lime else Pal.card, shadowX = 2.dp, shadowY = 2.dp, shadowAlpha = Ink.CARD_SHADOW)
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,14 +27,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cl.pose.michiando.data.CatRepository
 import cl.pose.michiando.data.rememberFileBitmap
 import cl.pose.michiando.ui.Ic
+import cl.pose.michiando.ui.Ink
 import cl.pose.michiando.ui.InkIcon
+import cl.pose.michiando.ui.inkSurface
 import cl.pose.michiando.ui.Nav
 import cl.pose.michiando.ui.Pal
 import cl.pose.michiando.ui.RoundIconButton
@@ -86,8 +86,7 @@ fun PhotosScreen(repo: CatRepository, nav: Nav, catId: String, index: Int) {
                     Modifier
                         .wrapContentSize()
                         .rotate(if (page % 2 == 0) -1.2f else 1f)
-                        .shadow(8.dp, RoundedCornerShape(4.dp))
-                        .background(Pal.card)
+                        .inkSurface(Ink.photo, borderWidth = 1.dp, shadowX = 2.dp, shadowY = 3.dp, shadowAlpha = Ink.PRESS_SHADOW)
                         .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {

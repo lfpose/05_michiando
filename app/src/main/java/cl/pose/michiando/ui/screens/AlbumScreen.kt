@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -27,7 +26,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import cl.pose.michiando.R
 import cl.pose.michiando.art.StickerStyle
 import cl.pose.michiando.data.Cat
@@ -79,14 +77,14 @@ fun AlbumScreen(repo: CatRepository, nav: Nav) {
 
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = BottomBarSpace + 40.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = BottomBarSpace + 28.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         item {
-            Column(Modifier.statusBarsPadding().padding(top = 12.dp, start = 4.dp)) {
+            Column(Modifier.statusBarsPadding().padding(top = 6.dp, start = 4.dp, bottom = 2.dp)) {
                 Text("álbum", style = Type.handBig)
                 Text(
-                    "tu librería de michis callejeros · ${cats.size} ${if (cats.size == 1) "gato" else "gatos"} · $photoCount fotos",
+                    "tu libreta de michis callejeros · ${cats.size} ${if (cats.size == 1) "gato" else "gatos"} · $photoCount ${if (photoCount == 1) "foto" else "fotos"}",
                     style = Type.monoSmall,
                 )
             }
@@ -95,7 +93,7 @@ fun AlbumScreen(repo: CatRepository, nav: Nav) {
             item { EmptyAlbum() }
         }
         itemsIndexed(sorted, key = { _, c -> c.id }) { i, cat ->
-            CatCard(repo, cat, tilt = if (i % 2 == 0) -0.8f else 0.7f) { nav.push(Screen.CatProfile(cat.id)) }
+            CatCard(repo, cat, i) { nav.push(Screen.CatProfile(cat.id)) }
         }
     }
 }
@@ -117,50 +115,54 @@ private fun EmptyAlbum() {
     }
 }
 
+/** Compact split card: tilted polaroid left, name + facts right, riso stamp tucked in the corner. */
 @Composable
-private fun CatCard(repo: CatRepository, cat: Cat, tilt: Float, onClick: () -> Unit) {
-    val sticker = rememberSticker(repo, cat, StickerStyle.RISO, 300)
-    Box(Modifier.fillMaxWidth().rotate(tilt).press(onClick)) {
-        Card(Modifier.fillMaxWidth().padding(top = 18.dp)) {
-            Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 18.dp)) {
-                Text(shortDate(cat.firstSeen), style = Type.monoSmall)
-                Text(
-                    cat.name,
-                    style = Type.hand.copy(fontSize = 28.sp, lineHeight = 30.sp),
-                    modifier = Modifier.padding(end = 92.dp),
+private fun CatCard(repo: CatRepository, cat: Cat, index: Int, onClick: () -> Unit) {
+    val sticker = rememberSticker(repo, cat, StickerStyle.RISO, 220)
+    val cover = cat.cover
+    val photo = cover?.let { rememberFileBitmap(repo.file(it.file), 360) }
+    val n = cat.photos.size
+    Box(Modifier.fillMaxWidth().press(onClick)) {
+        Card(Modifier.fillMaxWidth().padding(top = 8.dp, end = 4.dp)) {
+            Row(
+                Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Polaroid(
+                    photo ?: sticker,
+                    Modifier.width(88.dp),
+                    tilt = if (index % 2 == 0) -2f else 1.5f,
+                    pad = 5.dp,
                 )
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp, end = 92.dp)) {
-                    InkIcon(Ic.PIN, size = 14.dp, color = Pal.muted)
-                    Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
                     Text(
-                        (cat.place ?: "sin ubicación") + " · " + relativeDay(cat.lastSeen),
+                        shortDate(cat.firstSeen) + " · $n ${if (n == 1) "foto" else "fotos"}",
                         style = Type.monoSmall,
-                        maxLines = 1,
+                        modifier = Modifier.padding(end = 50.dp),
                     )
-                }
-                if (cat.notes.isNotBlank()) {
                     Text(
-                        cat.notes,
-                        style = Type.mono.copy(fontSize = 13.sp),
+                        cat.name,
+                        style = Type.catName,
                         maxLines = 2,
-                        modifier = Modifier.padding(top = 8.dp),
+                        modifier = Modifier.padding(end = 50.dp, top = 1.dp),
                     )
-                }
-                if (cat.photos.isNotEmpty()) {
-                    Spacer(Modifier.height(14.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        val recent = cat.photos.sortedByDescending { it.takenAt }
-                        recent.take(3).forEachIndexed { i, p ->
-                            val img = rememberFileBitmap(repo.file(p.file), 360)
-                            Polaroid(
-                                img,
-                                Modifier.width(78.dp),
-                                tilt = listOf(-3f, 2f, -1.5f)[i],
-                            )
-                        }
-                        if (recent.size > 3) {
-                            Text("+${recent.size - 3}", style = Type.monoBold.copy(color = Pal.muted))
-                        }
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 3.dp)) {
+                        InkIcon(Ic.PIN, size = 13.dp, color = Pal.muted)
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            (cat.place ?: "sin ubicación") + " · " + relativeDay(cat.lastSeen),
+                            style = Type.monoSmall,
+                            maxLines = 1,
+                        )
+                    }
+                    if (cat.notes.isNotBlank()) {
+                        Text(
+                            cat.notes.lineSequence().joinToString(" ").trim(),
+                            style = Type.row,
+                            maxLines = 2,
+                            modifier = Modifier.padding(top = 5.dp),
+                        )
                     }
                 }
             }
@@ -168,9 +170,8 @@ private fun CatCard(repo: CatRepository, cat: Cat, tilt: Float, onClick: () -> U
         Box(
             Modifier
                 .align(Alignment.TopEnd)
-                .offset(x = 6.dp, y = 0.dp)
-                .size(108.dp)
-                .rotate(8f),
+                .size(64.dp)
+                .rotate(9f),
         ) {
             if (sticker != null) Image(sticker, null, Modifier.fillMaxSize())
         }

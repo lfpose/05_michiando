@@ -26,14 +26,14 @@ data class GardenLayout(
 
 /** Procedurally doodled garden backdrop: fence, pond, grass, flowers, a food bowl. */
 object GardenArt {
-    const val PAPER = 0xFFF2ECDF.toInt()
-    private const val INK = 0xFF1D1C1A.toInt()
-    private const val CARD = 0xFFFBF8F1.toInt()
+    const val PAPER = 0xFFF3EFE4.toInt()
+    private const val INK = 0xFF1A1A18.toInt()
+    private const val CARD = 0xFFFAF7F0.toInt()
     private const val STONE = 0xFFE2D8C6.toInt()
     private const val HATCH = 0xFFD6CCB9.toInt()
-    private const val POND = 0x552F52A8
+    private const val POND = 0x552E4A9E
     private const val LEAF = 0xFF7FA05A.toInt()
-    private val FLOWERS = intArrayOf(0xFFE0475E.toInt(), 0xFFF6C930.toInt(), 0xFFF4B997.toInt(), 0xFFCFDD6B.toInt())
+    private val FLOWERS = intArrayOf(0xFFD85A6A.toInt(), 0xFFF6C930.toInt(), 0xFFF4B997.toInt(), 0xFFD9E88C.toInt())
 
     fun layout(w: Int, h: Int, density: Float, top: Float, bottom: Float): GardenLayout {
         val walkTop = top + 70f * density
@@ -50,12 +50,6 @@ object GardenArt {
         val d = density
         val r = Random(seed)
         c.drawColor(PAPER)
-
-        // paper grain
-        val grain = Sketch.fill(0x14000000)
-        repeat((l.w * l.h / 900).coerceAtMost(9000)) {
-            c.drawCircle(r.nextFloat() * l.w, r.nextFloat() * l.h, 0.5f * d * r.nextFloat() + 0.3f, grain)
-        }
 
         // ground hatching
         val hatch = Sketch.ink(HATCH, 1.1f * d)
@@ -165,7 +159,7 @@ object GardenArt {
         c.drawPath(w, Sketch.fill(PAPER))
         c.drawPath(w, Sketch.fill(POND))
         c.drawPath(Sketch.wobble(oval, 11, 5 * d, 2.5f * d, 0.04f), Sketch.ink(INK, 1.7f * d))
-        val wave = Sketch.ink(0xAA1D1C1A.toInt(), 1.2f * d)
+        val wave = Sketch.ink(0xAA1A1A18.toInt(), 1.2f * d)
         repeat(4) {
             val cx = l.pond.left + l.pond.width() * (0.2f + r.nextFloat() * 0.55f)
             val cy = l.pond.top + l.pond.height() * (0.25f + r.nextFloat() * 0.5f)
@@ -199,7 +193,7 @@ object GardenArt {
             close()
         }
         val bodyW = Sketch.wobble(body, 21, 3 * d, 0.6f * d, 0f)
-        c.drawPath(bodyW, Sketch.fill(0xFFE0475E.toInt()))
+        c.drawPath(bodyW, Sketch.fill(0xFFD85A6A.toInt()))
         c.drawPath(bodyW, Sketch.ink(INK, 1.6f * d))
         val rim = Path().apply { addOval(RectF(x - bw, y - 9 * d, x + bw, y + 1 * d), Path.Direction.CW) }
         val rimW = Sketch.wobble(rim, 22, 3 * d, 0.5f * d, 0f)

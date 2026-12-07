@@ -123,7 +123,7 @@ fun MapScreen(repo: CatRepository, nav: Nav) {
         }
 
         Text(
-            "© OpenStreetMap",
+            "© openstreetmap contributors",
             style = Type.monoSmall.copy(fontSize = 10.sp),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
@@ -155,7 +155,7 @@ fun OsmMap(
             minZoomLevel = 4.0
             maxZoomLevel = 20.0
             overlayManager.tilesOverlay.setColorFilter(paperFilter())
-            overlayManager.tilesOverlay.setLoadingBackgroundColor(0xFFF4EFE4.toInt())
+            overlayManager.tilesOverlay.setLoadingBackgroundColor(0xFFF3EFE4.toInt())
             overlayManager.tilesOverlay.setLoadingLineColor(0xFFE6DECF.toInt())
             controller.setZoom(14.0)
             controller.setCenter(SANTIAGO)
@@ -255,8 +255,8 @@ private fun dot(d: Float): Bitmap {
     val s = (26 * d).toInt()
     val b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
     val c = Canvas(b)
-    c.drawCircle(s / 2f, s / 2f, s * 0.36f, Sketch.fill(0xFFCFDD6B.toInt()))
-    c.drawCircle(s / 2f, s / 2f, s * 0.36f, Sketch.ink(0xFF1D1C1A.toInt(), 2f * d))
+    c.drawCircle(s / 2f, s / 2f, s * 0.36f, Sketch.fill(0xFFD9E88C.toInt()))
+    c.drawCircle(s / 2f, s / 2f, s * 0.36f, Sketch.ink(0xFF1A1A18.toInt(), 2f * d))
     return b
 }
 
@@ -264,8 +264,8 @@ private fun meDot(d: Float): Bitmap {
     val s = (22 * d).toInt()
     val b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
     val c = Canvas(b)
-    c.drawCircle(s / 2f, s / 2f, s * 0.4f, Sketch.fill(0xFFE0475E.toInt()))
-    c.drawCircle(s / 2f, s / 2f, s * 0.4f, Sketch.ink(0xFFFBF8F1.toInt(), 2.5f * d))
+    c.drawCircle(s / 2f, s / 2f, s * 0.4f, Sketch.fill(0xFFD85A6A.toInt()))
+    c.drawCircle(s / 2f, s / 2f, s * 0.4f, Sketch.ink(0xFFFAF7F0.toInt(), 2.5f * d))
     return b
 }
 

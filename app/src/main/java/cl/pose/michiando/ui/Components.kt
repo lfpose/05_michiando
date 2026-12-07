@@ -21,19 +21,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -109,17 +105,14 @@ fun PillButton(
     filled: Boolean = true,
     icon: Ic? = null,
     enabled: Boolean = true,
-    height: Dp = 58.dp,
+    height: Dp = 56.dp,
 ) {
     val bg = if (filled) Pal.ink else Pal.card
     val fg = if (filled) Pal.card else Pal.ink
     Row(
         modifier = modifier
             .height(height)
-            .press(onClick, enabled)
-            .clip(RoundedCornerShape(50))
-            .background(if (enabled) bg else bg.copy(alpha = 0.4f))
-            .border(2.dp, if (filled) Color.Transparent else Pal.ink, RoundedCornerShape(50))
+            .tactile(onClick, Ink.pill, fill = if (enabled) bg else bg.copy(alpha = 0.4f), border = if (enabled) Pal.ink else Pal.muted, enabled = enabled)
             .padding(horizontal = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -128,19 +121,18 @@ fun PillButton(
             InkIcon(icon, color = fg, size = 22.dp)
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = Type.monoBold.copy(fontSize = 19.sp, color = fg))
+        Text(text, style = Type.monoBold.copy(fontSize = 18.sp, color = fg))
     }
 }
 
+/** Round hand-inked action button (back, trash, edit, gallery, camera). */
 @Composable
-fun RoundIconButton(kind: Ic, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 48.dp, filled: Boolean = false) {
+fun RoundIconButton(kind: Ic, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 46.dp, filled: Boolean = false) {
+    val shape = remember(kind) { InkShape(null, seed = kind.ordinal + 5, wobble = 0.5.dp) }
     Box(
         modifier
             .size(size)
-            .press(onClick)
-            .shadow(if (filled) 0.dp else 3.dp, CircleShape)
-            .clip(CircleShape)
-            .background(if (filled) Pal.ink else Pal.card),
+            .tactile(onClick, shape, fill = if (filled) Pal.ink else Pal.card, shadowX = 1.5.dp, shadowY = 1.5.dp),
         contentAlignment = Alignment.Center,
     ) {
         InkIcon(kind, color = if (filled) Pal.card else Pal.ink, size = size * 0.48f)
@@ -165,12 +157,17 @@ fun SegmentedTabs(items: List<String>, selected: Int, onSelect: (Int) -> Unit, m
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         items.forEachIndexed { i, label ->
             val on = i == selected
+            val shape = remember(i) { InkShape(null, seed = 11 + i * 3, wobble = 0.8.dp) }
             Box(
                 Modifier
-                    .press({ onSelect(i) })
-                    .clip(RoundedCornerShape(50))
-                    .background(if (on) Pal.ink else Color.Transparent)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .tactile(
+                        { onSelect(i) },
+                        shape,
+                        fill = if (on) Pal.ink else Color.Transparent,
+                        border = if (on) Pal.ink else null,
+                        shadowAlpha = 0f,
+                    )
+                    .padding(horizontal = 16.dp, vertical = 9.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(label, style = Type.mono.copy(fontSize = 16.sp, color = if (on) Pal.card else Pal.muted))
@@ -179,17 +176,14 @@ fun SegmentedTabs(items: List<String>, selected: Int, onSelect: (Int) -> Unit, m
     }
 }
 
+/** Paper card: 1.5dp organic ink border, crisp 2dp offset shadow, no blur. */
 @Composable
-fun Card(modifier: Modifier = Modifier, radius: Dp = 22.dp, content: @Composable () -> Unit) {
-    Box(
-        modifier
-            .shadow(6.dp, RoundedCornerShape(radius), ambientColor = Pal.ink.copy(alpha = 0.25f), spotColor = Pal.ink.copy(alpha = 0.18f))
-            .clip(RoundedCornerShape(radius))
-            .background(Pal.card),
-    ) { content() }
+fun Card(modifier: Modifier = Modifier, radius: Dp = 14.dp, content: @Composable () -> Unit) {
+    val shape = remember(radius) { if (radius == 14.dp) Ink.card else InkShape(radius, seed = radius.value.toInt()) }
+    Box(modifier.inkSurface(shape, clip = true)) { content() }
 }
 
-/** A little polaroid print. */
+/** A little polaroid print: thin ink frame, inner photo window, hard offset shadow. */
 @Composable
 fun Polaroid(
     image: ImageBitmap?,
@@ -197,22 +191,23 @@ fun Polaroid(
     caption: String? = null,
     tilt: Float = 0f,
     captionStyle: TextStyle = Type.handSmall.copy(fontSize = 16.sp),
+    pad: Dp = 6.dp,
 ) {
     Column(
         modifier
             .rotate(tilt)
-            .shadow(3.dp, RoundedCornerShape(3.dp))
-            .background(Pal.card)
-            .padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = if (caption != null) 2.dp else 16.dp),
+            .inkSurface(Ink.photo, borderWidth = 1.dp, shadowX = 2.dp, shadowY = 3.dp, shadowAlpha = Ink.PRESS_SHADOW)
+            .padding(start = pad, end = pad, top = pad, bottom = if (caption != null) 2.dp else pad * 2.6f),
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(0.8f)
-                .background(Pal.line),
+                .background(Pal.line)
+                .border(0.75.dp, Pal.ink.copy(alpha = 0.7f)),
         ) {
             if (image != null) {
-                Image(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                Image(image, null, Modifier.fillMaxSize().padding(0.75.dp), contentScale = ContentScale.Crop)
             }
         }
         if (caption != null) {

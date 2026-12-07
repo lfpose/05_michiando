@@ -16,12 +16,12 @@ data class Riso(val paper: Int, val ink: Int, val name: String) {
     companion object {
         val palettes = listOf(
             Riso(0xFFF4B997.toInt(), 0xFF1E6B66.toInt(), "durazno"),
-            Riso(0xFFF6C930.toInt(), 0xFF1D1C1A.toInt(), "amarillo"),
-            Riso(0xFFF3EDE0.toInt(), 0xFF2F52A8.toInt(), "azul"),
-            Riso(0xFFF6E8DA.toInt(), 0xFFE0475E.toInt(), "rosado"),
+            Riso(0xFFF6C930.toInt(), 0xFF1A1A18.toInt(), "amarillo"),
+            Riso(0xFFF3EDE0.toInt(), 0xFF2E4A9E.toInt(), "azul"),
+            Riso(0xFFF6E8DA.toInt(), 0xFFD85A6A.toInt(), "rosado"),
             Riso(0xFFD9E79A.toInt(), 0xFF2D5B3C.toInt(), "lima"),
             Riso(0xFFF0DCE4.toInt(), 0xFF5B3A8C.toInt(), "morado"),
-            Riso(0xFF9FD3CF.toInt(), 0xFF1D1C1A.toInt(), "menta"),
+            Riso(0xFF9FD3CF.toInt(), 0xFF1A1A18.toInt(), "menta"),
         )
 
         fun of(index: Int): Riso = palettes[((index % palettes.size) + palettes.size) % palettes.size]
@@ -31,8 +31,8 @@ data class Riso(val paper: Int, val ink: Int, val name: String) {
 enum class StickerStyle { RISO, PHOTO }
 
 object StickerArt {
-    private const val INK = 0xFF1D1C1A.toInt()
-    private const val BORDER = 0xFFFDFBF6.toInt()
+    private const val INK = 0xFF1A1A18.toInt()
+    private const val BORDER = 0xFFFAF7F0.toInt()
     const val SOURCE_SIZE = 512
 
     /**

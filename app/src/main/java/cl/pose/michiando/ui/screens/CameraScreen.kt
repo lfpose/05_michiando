@@ -49,7 +49,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,7 +66,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -96,13 +94,16 @@ import cl.pose.michiando.data.Places
 import cl.pose.michiando.data.Spot
 import cl.pose.michiando.ui.Highlight
 import cl.pose.michiando.ui.Ic
+import cl.pose.michiando.ui.Ink
 import cl.pose.michiando.ui.InkIcon
+import cl.pose.michiando.ui.InkShape
+import cl.pose.michiando.ui.inkSurface
+import cl.pose.michiando.ui.tactile
 import cl.pose.michiando.ui.Nav
 import cl.pose.michiando.ui.Pal
 import cl.pose.michiando.ui.RoundIconButton
 import cl.pose.michiando.ui.Screen
 import cl.pose.michiando.ui.Type
-import cl.pose.michiando.ui.press
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.label.ImageLabeling
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
@@ -113,6 +114,10 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.Executors
 import kotlin.math.max
 import kotlin.math.min
+
+private val shutterShape = InkShape(null, seed = 41, wobble = 0.8.dp)
+private val shutterInner = InkShape(null, seed = 43, wobble = 0.6.dp)
+private val chipShape = InkShape(null, seed = 45, wobble = 0.6.dp)
 
 private val clearPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
 
@@ -365,9 +370,7 @@ fun CameraScreen(nav: Nav, targetCatId: String?) {
             val fh = fw * (4f / 3f)
             Column(
                 Modifier
-                    .shadow(8.dp, RoundedCornerShape(6.dp))
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(Pal.card)
+                    .inkSurface(Ink.photo, shadowX = 2.dp, shadowY = 3.dp, shadowAlpha = Ink.PRESS_SHADOW)
                     .padding(start = pad, end = pad, top = pad),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -406,9 +409,7 @@ fun CameraScreen(nav: Nav, targetCatId: String?) {
                                 "dar permiso",
                                 style = Type.monoBold.copy(color = Pal.ink),
                                 modifier = Modifier
-                                    .press({ permLauncher.launch(arrayOf(Manifest.permission.CAMERA)) })
-                                    .clip(RoundedCornerShape(50))
-                                    .background(Pal.lime)
+                                    .tactile({ permLauncher.launch(arrayOf(Manifest.permission.CAMERA)) }, Ink.pill, fill = Pal.lime)
                                     .padding(horizontal = 18.dp, vertical = 10.dp),
                             )
                         }
@@ -464,8 +465,8 @@ fun CameraScreen(nav: Nav, targetCatId: String?) {
         }
 
         LazyRow(
-            Modifier.fillMaxWidth().padding(top = 12.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp),
+            Modifier.fillMaxWidth().padding(top = 8.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             itemsIndexed(Poses.all) { i, p ->
@@ -492,17 +493,14 @@ fun CameraScreen(nav: Nav, targetCatId: String?) {
             }
             Box(
                 Modifier
-                    .size(78.dp)
-                    .press({ shoot() }, enabled = !busy)
-                    .clip(CircleShape)
-                    .background(Pal.ink),
+                    .size(76.dp)
+                    .tactile({ shoot() }, shutterShape, fill = Pal.ink, enabled = !busy),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
                     Modifier
-                        .size(62.dp)
-                        .clip(CircleShape)
-                        .background(if (catVisible) Pal.lime else Pal.card),
+                        .size(58.dp)
+                        .inkSurface(shutterInner, fill = if (catVisible) Pal.lime else Pal.card, border = null, shadowAlpha = 0f),
                 )
             }
             Spacer(Modifier.weight(1f))
@@ -515,9 +513,7 @@ private fun PoseChip(pose: Pose, selected: Boolean, onClick: () -> Unit) {
     val fg = if (selected) Pal.card else Pal.ink
     Row(
         Modifier
-            .press(onClick)
-            .clip(RoundedCornerShape(50))
-            .background(if (selected) Pal.ink else Pal.card)
+            .tactile(onClick, chipShape, fill = if (selected) Pal.ink else Pal.card, shadowX = 1.5.dp, shadowY = 1.5.dp)
             .padding(start = 10.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
