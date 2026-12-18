@@ -31,6 +31,7 @@ import cl.pose.michiando.ui.screens.CatchScreen
 import cl.pose.michiando.ui.screens.GardenScreen
 import cl.pose.michiando.ui.screens.MapScreen
 import cl.pose.michiando.ui.screens.PhotosScreen
+import cl.pose.michiando.ui.screens.ScanScreen
 
 /** Space screens leave at the bottom for the floating tab bar. */
 val BottomBarSpace = 98.dp
@@ -58,6 +59,7 @@ fun MichiRoot(app: MichiApp) {
                 Screen.Catch -> CatchScreen(repo, nav)
                 is Screen.CatProfile -> CatScreen(repo, nav, s.id)
                 is Screen.Photos -> PhotosScreen(repo, nav, s.catId, s.index)
+                is Screen.Scan -> ScanScreen(repo, nav, s.catId, s.toGarden)
             }
         }
 

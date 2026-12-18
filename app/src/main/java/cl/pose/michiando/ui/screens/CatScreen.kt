@@ -57,6 +57,8 @@ import cl.pose.michiando.ui.inkSurface
 import cl.pose.michiando.ui.Ic
 import cl.pose.michiando.ui.Nav
 import cl.pose.michiando.ui.Pal
+import cl.pose.michiando.ui.InkIcon
+import cl.pose.michiando.ui.tactile
 import cl.pose.michiando.ui.PillButton
 import cl.pose.michiando.ui.Polaroid
 import cl.pose.michiando.ui.RoundIconButton
@@ -234,6 +236,26 @@ fun CatScreen(repo: CatRepository, nav: Nav, id: String) {
                 }
                 repeat(3 - chunk.size) { Spacer(Modifier.weight(1f)) }
             }
+        }
+
+        // extra reference shots for the future 3d model / texture
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, top = 14.dp)
+                .tactile({ nav.push(Screen.Scan(id)) }, Ink.card, fill = Pal.card, shadowX = 2.dp, shadowY = 2.dp, shadowAlpha = Ink.CARD_SHADOW)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("para el modelo 3d", style = Type.cardTitle)
+                Text(
+                    if (cat.scans.isEmpty()) "sin fotos extra · saca varias desde distintos ángulos"
+                    else "${cat.scans.size} fotos extra guardadas",
+                    style = Type.monoSmall,
+                )
+            }
+            InkIcon(Ic.PLUS, size = 22.dp)
         }
 
         if (cat.located.isNotEmpty()) {

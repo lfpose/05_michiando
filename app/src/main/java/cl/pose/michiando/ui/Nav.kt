@@ -10,6 +10,8 @@ sealed interface Screen {
     data object Catch : Screen
     data class CatProfile(val id: String) : Screen
     data class Photos(val catId: String, val index: Int) : Screen
+    /** Optional extra shots of one cat for the future 3d model. [toGarden]: finish in the garden (fresh catch). */
+    data class Scan(val catId: String, val toGarden: Boolean = false) : Screen
 
     val isTab: Boolean get() = this is Garden || this == Album || this == Map
 }

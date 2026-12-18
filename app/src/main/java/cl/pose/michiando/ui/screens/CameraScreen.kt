@@ -49,6 +49,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -119,6 +120,9 @@ private val shutterShape = InkShape(null, seed = 41, wobble = 0.8.dp)
 private val shutterInner = InkShape(null, seed = 43, wobble = 0.6.dp)
 private val chipShape = InkShape(null, seed = 45, wobble = 0.6.dp)
 
+/** Last silhouette picked, so the next catch starts on it. */
+private var lastPoseIdx = 0
+
 private val clearPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
 
 @Composable
@@ -154,8 +158,10 @@ fun CameraScreen(nav: Nav, targetCatId: String?) {
         }
     }
 
-    var poseIdx by rememberSaveable { mutableIntStateOf(0) }
+    var poseIdx by rememberSaveable { mutableIntStateOf(lastPoseIdx) }
     val pose = Poses.all[poseIdx.coerceIn(0, Poses.all.lastIndex)]
+    // camera zoom (pinch). the silhouette keeps its size; you zoom the world instead.
+    var zoom by remember { mutableFloatStateOf(1f) }
     var center by remember { mutableStateOf(Offset(0.5f, 0.52f)) }
     var scaleFrac by remember { mutableFloatStateOf(0.74f) }
     var variant by remember { mutableIntStateOf(0) }
@@ -221,6 +227,15 @@ fun CameraScreen(nav: Nav, targetCatId: String?) {
             setImageCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
             setPinchToZoomEnabled(false)
         }
+    }
+
+    fun setZoom(z: Float) {
+        val st = camController.zoomState.value
+        val lo = st?.minZoomRatio ?: 1f
+        val hi = min(st?.maxZoomRatio ?: 1f, 10f)
+        val next = z.coerceIn(lo, max(lo, hi))
+        zoom = next
+        camController.setZoomRatio(next)
     }
 
     DisposableEffect(camGranted, owner) {
@@ -357,6 +372,19 @@ fun CameraScreen(nav: Nav, targetCatId: String?) {
             })
         }
 
+        // shape picker lives up here, far from the shutter, so aiming thumbs can't hit it
+        val poseList = rememberLazyListState(initialFirstVisibleItemIndex = max(0, poseIdx - 1))
+        LazyRow(
+            Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            state = poseList,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            itemsIndexed(Poses.all) { i, p ->
+                PoseChip(p, selected = i == poseIdx, onClick = { poseIdx = i; lastPoseIdx = i })
+            }
+        }
+
         BoxWithConstraints(
             Modifier
                 .weight(1f)
@@ -419,10 +447,14 @@ fun CameraScreen(nav: Nav, targetCatId: String?) {
                         Modifier
                             .fillMaxSize()
                             .pointerInput(Unit) {
-                                detectTransformGestures { _, pan, zoom, _ ->
+                                detectTransformGestures { _, pan, pinch, _ ->
                                     val w = size.width.toFloat()
                                     val h = size.height.toFloat()
-                                    scaleFrac = (scaleFrac * zoom).coerceIn(0.25f, 1.15f)
+                                    if (pinch != 1f) {
+                                        // live camera: pinch zooms the lens. gallery photo: no lens, so pinch sizes the silhouette.
+                                        if (picked == null && camGranted) setZoom(zoom * pinch)
+                                        else scaleFrac = (scaleFrac * pinch).coerceIn(0.25f, 1.15f)
+                                    }
                                     center = Offset(
                                         (center.x + pan.x / w).coerceIn(0.08f, 0.92f),
                                         (center.y + pan.y / h).coerceIn(0.08f, 0.92f),
@@ -453,26 +485,30 @@ fun CameraScreen(nav: Nav, targetCatId: String?) {
                         }
                         if (flash.value > 0f) drawRect(Color.White.copy(alpha = flash.value))
                     }
+
+                    if (picked == null && camGranted) {
+                        Text(
+                            if (zoom < 1.05f) "1×" else "%.1f×".format(zoom),
+                            style = Type.monoBold.copy(fontSize = 13.sp, color = Pal.ink),
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(10.dp)
+                                .tactile({ setZoom(if (zoom < 1.5f) 2f else 1f) }, chipShape, fill = if (zoom > 1.05f) Pal.lime else Pal.card, shadowX = 1.dp, shadowY = 1.dp)
+                                .padding(horizontal = 10.dp, vertical = 5.dp),
+                        )
+                    }
                 }
                 Box(Modifier.height(captionH), contentAlignment = Alignment.Center) {
                     when {
                         catVisible -> Highlight("¡michi a la vista!", Type.handSmall)
                         picked != null -> Text("foto de la galería · alinea la silueta", style = Type.monoSmall)
-                        else -> Text("arrastra y pellizca la silueta", style = Type.monoSmall)
+                        else -> Text("arrastra la silueta · pellizca para acercar", style = Type.monoSmall)
                     }
                 }
             }
         }
 
-        LazyRow(
-            Modifier.fillMaxWidth().padding(top = 8.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            itemsIndexed(Poses.all) { i, p ->
-                PoseChip(p, selected = i == poseIdx, onClick = { poseIdx = i })
-            }
-        }
+        Spacer(Modifier.height(8.dp))
 
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp),
@@ -537,7 +573,7 @@ private fun mapFillCenter(r: RectF, view: IntSize, iw: Int, ih: Int): RectF {
     return RectF((r.left - ox) / s, (r.top - oy) / s, (r.right - ox) / s, (r.bottom - oy) / s)
 }
 
-private fun proxyToBitmap(image: ImageProxy): Bitmap {
+internal fun proxyToBitmap(image: ImageProxy, maxSide: Int = 2048): Bitmap {
     val raw = image.toBitmap()
     val crop = image.cropRect
     val cropped = if (
@@ -549,7 +585,7 @@ private fun proxyToBitmap(image: ImageProxy): Bitmap {
     } else {
         raw
     }
-    val k = min(1f, 2048f / max(cropped.width, cropped.height))
+    val k = min(1f, maxSide.toFloat() / max(cropped.width, cropped.height))
     val m = Matrix().apply {
         postScale(k, k)
         postRotate(image.imageInfo.rotationDegrees.toFloat())

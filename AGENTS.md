@@ -23,4 +23,9 @@ Native Android app (Kotlin + Jetpack Compose). Built **only in CI**: there is no
 - `art/Poses.kt` — cat silhouettes (SVG paths in a 200×200 box) used as viewfinder, sticker mask and sprite shape.
 - `art/StickerArt.kt` — cut-out + riso halftone sticker rendering.
 - `art/GardenArt.kt` — procedural garden backdrop.
-- `ui/screens/` — Garden, Album, Map, Camera, Catch (result), Cat (profile), Photos (viewer).
+- `ui/screens/` — Garden, Album, Map, Camera, Catch (result), Cat (profile), Photos (viewer), Scan (extra shots).
+
+## Capture flow
+1. Camera: pick a silhouette (chip row at the TOP, away from the shutter, to avoid mis-taps), drag it onto the cat, pinch = camera zoom (the silhouette keeps its size; on gallery photos pinch sizes the silhouette instead). One good photo.
+2. Catch: name it, "al jardín", or "guardar y sacar más fotos".
+3. Scan (optional): plain camera, high-res shots from many angles → `Cat.scans` in `scans/<catId>/`. Kept out of the album; raw material for a future texturing / 3d modelling step. Also reachable from the cat profile ("para el modelo 3d").
