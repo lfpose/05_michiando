@@ -28,6 +28,11 @@ data class Cat(
     /** Masked photo the sticker is rendered from, relative to filesDir */
     val source: String?,
     val photos: List<CatPhoto> = emptyList(),
+    /**
+     * Extra reference shots (different angles, close-ups of the fur) kept for a future
+     * texturing / 3d modelling step. Not shown in the album; stored full-ish resolution in scans/.
+     */
+    val scans: List<CatPhoto> = emptyList(),
 ) {
     val lastSeen: Long get() = photos.maxOfOrNull { it.takenAt } ?: createdAt
     val firstSeen: Long get() = minOf(createdAt, photos.minOfOrNull { it.takenAt } ?: createdAt)
@@ -81,10 +86,12 @@ fun Cat.toJson(): JSONObject = JSONObject().apply {
     put("pose", pose)
     put("source", source ?: JSONObject.NULL)
     put("photos", JSONArray().apply { photos.forEach { put(it.toJson()) } })
+    put("scans", JSONArray().apply { scans.forEach { put(it.toJson()) } })
 }
 
 fun catFromJson(o: JSONObject): Cat {
     val arr = o.optJSONArray("photos") ?: JSONArray()
+    val sc = o.optJSONArray("scans") ?: JSONArray()
     return Cat(
         id = o.getString("id"),
         name = o.getString("name"),
@@ -94,5 +101,6 @@ fun catFromJson(o: JSONObject): Cat {
         pose = o.optString("pose", "sentado"),
         source = o.optStringOrNull("source"),
         photos = (0 until arr.length()).map { photoFromJson(arr.getJSONObject(it)) },
+        scans = (0 until sc.length()).map { photoFromJson(sc.getJSONObject(it)) },
     )
 }

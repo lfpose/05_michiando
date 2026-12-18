@@ -75,6 +75,7 @@ class CatRepository(context: Context) {
         mutate { list -> list.filterNot { it.id == id } }
         withContext(Dispatchers.IO) {
             cat.photos.forEach { file(it.file).delete() }
+            cat.scans.forEach { file(it.file).delete() }
             cat.source?.let { file(it).delete() }
         }
     }
@@ -93,6 +94,17 @@ class CatRepository(context: Context) {
         FileOutputStream(f).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }
         rel
     }
+
+    /** Saves an extra reference shot (for future 3d/texturing) into scans/<catId>/ and returns its relative path. */
+    suspend fun saveScan(catId: String, bitmap: Bitmap): String = withContext(Dispatchers.IO) {
+        val rel = "scans/$catId/${newId()}.jpg"
+        val f = file(rel)
+        f.parentFile?.mkdirs()
+        FileOutputStream(f).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 94, it) }
+        rel
+    }
+
+    suspend fun addScan(catId: String, scan: CatPhoto) = update(catId) { it.copy(scans = it.scans + scan) }
 
     /** Saves the masked sticker source as PNG and returns its relative path. */
     suspend fun saveSource(catId: String, bitmap: Bitmap): String = withContext(Dispatchers.IO) {

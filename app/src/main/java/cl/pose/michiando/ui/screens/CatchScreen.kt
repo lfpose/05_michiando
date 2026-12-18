@@ -160,7 +160,7 @@ fun CatchScreen(repo: CatRepository, nav: Nav) {
         }
     }
 
-    fun save() {
+    fun save(thenScan: Boolean = false) {
         if (saving) return
         saving = true
         scope.launch {
@@ -179,6 +179,7 @@ fun CatchScreen(repo: CatRepository, nav: Nav) {
             if (existing != null) {
                 repo.update(existing) { it.copy(photos = it.photos + photo) }
                 nav.finishCatch(Screen.CatProfile(existing))
+                if (thenScan) nav.push(Screen.Scan(existing))
             } else {
                 val src = source ?: withContext(Dispatchers.Default) { StickerArt.extractSource(pending.photo, pending.box, pose) }
                 val srcRel = repo.saveSource(newId, src)
@@ -193,7 +194,8 @@ fun CatchScreen(repo: CatRepository, nav: Nav) {
                         photos = listOf(photo),
                     ),
                 )
-                nav.finishCatch(Screen.Garden(highlight = newId))
+                if (thenScan) nav.finishCatch(Screen.Scan(newId, toGarden = true))
+                else nav.finishCatch(Screen.Garden(highlight = newId))
             }
         }
     }
@@ -329,6 +331,15 @@ fun CatchScreen(repo: CatRepository, nav: Nav) {
             Spacer(Modifier.height(20.dp))
         }
 
+        Text(
+            "guardar y sacar más fotos de este michi →",
+            style = Type.mono.copy(fontSize = 14.sp),
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(top = 6.dp)
+                .tactile({ save(thenScan = true) }, Ink.pill, fill = Pal.card, enabled = !saving && source != null, shadowX = 1.5.dp, shadowY = 1.5.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        )
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
