@@ -87,6 +87,9 @@ fun GardenScreen(repo: CatRepository, nav: Nav, highlight: String?) {
     val loaded by repo.loaded.collectAsState()
     val styleName by repo.gardenStyle.collectAsState()
     val style = if (styleName == "foto") StickerStyle.PHOTO else StickerStyle.RISO
+    // the 3d garden falls back to the drawn one if the 3d engine can't start on this phone
+    var failed3d by remember { mutableStateOf(false) }
+    val use3d = styleName == "3d" && !failed3d
     val ctx = LocalContext.current
     val dens = LocalDensity.current
     val d = dens.density
@@ -100,8 +103,8 @@ fun GardenScreen(repo: CatRepository, nav: Nav, highlight: String?) {
     val statusTop = WindowInsets.statusBars.getTop(dens).toFloat()
     val navBottom = WindowInsets.navigationBars.getBottom(dens).toFloat()
 
-    LaunchedEffect(size) {
-        if (size.width <= 0 || size.height <= 0) return@LaunchedEffect
+    LaunchedEffect(size, use3d) {
+        if (use3d || size.width <= 0 || size.height <= 0) return@LaunchedEffect
         val fenceTop = statusTop + 58 * d
         val l = GardenArt.layout(size.width, size.height, d, fenceTop, navBottom + BottomBarSpace.value * d + 6 * d)
         layout = l
@@ -110,7 +113,8 @@ fun GardenScreen(repo: CatRepository, nav: Nav, highlight: String?) {
 
     val spritePx = ((if (cats.size > 14) 78f else if (cats.size > 8) 88f else 100f) * d).toInt()
     val sprites = remember { mutableStateMapOf<String, Bitmap>() }
-    LaunchedEffect(cats, style, spritePx) {
+    LaunchedEffect(cats, style, spritePx, use3d) {
+        if (use3d) return@LaunchedEffect
         val ids = cats.map { it.id }.toSet()
         sprites.keys.retainAll(ids)
         for (c in cats) {
@@ -121,7 +125,8 @@ fun GardenScreen(repo: CatRepository, nav: Nav, highlight: String?) {
     val sim = remember { GardenSim() }
     val currentCats by rememberUpdatedState(cats)
     var tick by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(layout) {
+    LaunchedEffect(layout, use3d) {
+        if (use3d) return@LaunchedEffect
         val l = layout ?: return@LaunchedEffect
         var last = 0L
         while (true) {
@@ -139,7 +144,22 @@ fun GardenScreen(repo: CatRepository, nav: Nav, highlight: String?) {
     val handFont = remember { ResourcesCompat.getFont(ctx, R.font.covered_by_your_grace) ?: Typeface.DEFAULT }
 
     Box(Modifier.fillMaxSize()) {
-        Canvas(
+        if (use3d) {
+            Garden3D(
+                repo = repo,
+                cats = cats,
+                highlight = highlight,
+                topInsetPx = statusTop + 58 * d,
+                bottomInsetPx = navBottom + BottomBarSpace.value * d,
+                onOpen = { id ->
+                    scope.launch {
+                        delay(450)
+                        nav.push(Screen.CatProfile(id))
+                    }
+                },
+                onFail = { failed3d = true },
+            )
+        } else Canvas(
             Modifier
                 .fillMaxSize()
                 .onSizeChanged { size = it }
@@ -229,9 +249,10 @@ private fun AboutDialog(style: String, onStyle: (String) -> Unit, onDismiss: () 
                 Spacer(Modifier.height(18.dp))
                 Image(painterResource(R.drawable.draw_quote), null, Modifier.fillMaxWidth())
                 Spacer(Modifier.height(20.dp))
-                Text("los gatos del jardín se ven en", style = Type.mono.copy(fontSize = 14.sp))
+                Text("el jardín se ve en", style = Type.mono.copy(fontSize = 14.sp))
                 Spacer(Modifier.height(8.dp))
-                SegmentedTabs(listOf("riso", "foto"), if (style == "foto") 1 else 0, { onStyle(if (it == 1) "foto" else "riso") })
+                val looks = listOf("3d", "riso", "foto")
+                SegmentedTabs(looks, looks.indexOf(style).coerceAtLeast(0), { onStyle(looks[it]) })
                 Spacer(Modifier.height(20.dp))
                 Text(
                     "una librería de gatos callejeros. todo queda en tu teléfono.",

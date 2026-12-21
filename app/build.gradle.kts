@@ -93,4 +93,9 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
 
     implementation("org.osmdroid:osmdroid-android:6.1.20")
+    // 3d garden. 1.75.x is the newest Filament that builds with compileSdk 35 (1.76+ needs 37).
+    // The AARs are pure Java; keep their kotlin-stdlib out so it can't outrun our Kotlin compiler.
+    val filament = "1.75.1"
+    implementation("com.google.android.filament:filament-android:$filament") { exclude(group = "org.jetbrains.kotlin") }
+    implementation("com.google.android.filament:gltfio-android:$filament") { exclude(group = "org.jetbrains.kotlin") }
 }
