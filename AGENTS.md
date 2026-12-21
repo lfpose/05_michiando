@@ -22,7 +22,10 @@ Native Android app (Kotlin + Jetpack Compose). Built **only in CI**: there is no
 ## Map of the code
 - `art/Poses.kt` — cat silhouettes (SVG paths in a 200×200 box) used as viewfinder, sticker mask and sprite shape.
 - `art/StickerArt.kt` — cut-out + riso halftone sticker rendering.
-- `art/GardenArt.kt` — procedural garden backdrop.
+- `art/GardenArt.kt` — procedural garden backdrop (the 2d "riso"/"foto" garden looks).
+- `garden3d/GardenScene.kt` — the default 3d garden: Filament (1.75.x, pinned: 1.76+ needs compileSdk 37) renders `assets/garden/garden.glb` + one rigged `cat.glb` per cat, walks/sits/sleeps/eats them. `ui/screens/Garden3D.kt` hosts it (TextureView, transparent over the paper) and draws names/bubbles in Compose. Falls back to the 2d garden if the engine fails.
+- `art/FurPalette.kt` — reads 3 fur tones from the cat's masked photo (k-means) and recolours the template cat texture.
+- `tools/garden/` — bun script that builds `assets/garden/*` from CC0 sources (Kenney, Vuena). Re-run it after changing the layout.
 - `ui/screens/` — Garden, Album, Map, Camera, Catch (result), Cat (profile), Photos (viewer), Scan (extra shots).
 
 ## Capture flow

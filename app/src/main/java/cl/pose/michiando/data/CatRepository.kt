@@ -31,12 +31,12 @@ class CatRepository(context: Context) {
     private val _loaded = MutableStateFlow(false)
     val loaded: StateFlow<Boolean> = _loaded
 
-    /** "riso" or "foto": how cats are drawn in the garden. */
-    private val _gardenStyle = MutableStateFlow(prefs.getString("gardenStyle", "riso") ?: "riso")
+    /** "3d", "riso" or "foto": how the garden is drawn. 3d is the default since the 3d garden landed. */
+    private val _gardenStyle = MutableStateFlow(prefs.getString("gardenLook", "3d") ?: "3d")
     val gardenStyle: StateFlow<String> = _gardenStyle
 
     fun setGardenStyle(style: String) {
-        prefs.edit().putString("gardenStyle", style).apply()
+        prefs.edit().putString("gardenLook", style).apply()
         _gardenStyle.value = style
     }
 
