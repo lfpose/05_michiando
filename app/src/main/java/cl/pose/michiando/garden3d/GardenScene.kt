@@ -177,7 +177,7 @@ class GardenScene(private val ctx: Context) {
                 inPreferredConfig = Bitmap.Config.ARGB_8888
                 inScaled = false
             })
-        }
+        } ?: error("cat_albedo.png missing")
 
         val j = JSONObject(ctx.assets.open("garden/garden.json").bufferedReader().use { it.readText() })
         val walk = j.getJSONObject("walk")
@@ -256,12 +256,12 @@ class GardenScene(private val ctx: Context) {
         camera.setProjection(FOV, aspect, 0.5, 80.0, Camera.Fov.VERTICAL)
         // fit the slab's width (with some room for the corners when the garden is turned)
         val hfov = 2 * atan(tan(Math.toRadians(FOV / 2)) * aspect)
-        val half = 2.55
+        val half = 2.4
         val dist = half / tan(hfov / 2) * zoom
         val el = Math.toRadians(ELEVATION)
         val y = Math.toRadians(yaw.toDouble())
         // aim a little below centre when the header/bottom bar eat space, so the diorama sits in the free part
-        val tz = 0.25 + (bottomInset - topInset) * 2.0
+        val tz = -0.15 + (bottomInset - topInset) * 2.0
         camera.lookAt(
             sin(y) * cos(el) * dist, sin(el) * dist, tz + cos(y) * cos(el) * dist,
             0.0, 0.0, tz,
